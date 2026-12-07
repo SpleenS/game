@@ -1,20 +1,22 @@
 [Unit]
-Description=Promtail (game's own container logs -> Loki on helm)
+Description=Promtail (game journal -> Loki on helm over the backplane), 2026-11-22
 
 [Container]
 ContainerName=promtail
+# promtail is EOL; its latest tag is older than 3.6.11 (2026-12-07). Replace with Alloy.
 Image=docker.io/grafana/promtail:3.6.11
+AutoUpdate=registry
 
-Volume=/var/mnt/podman_data/game/promtail/promtail-config.yaml:/etc/promtail/config.yaml:ro
+Volume=/var/mnt/podman_data/promtail/promtail-config.yaml:/etc/promtail/config.yaml:ro
 Volume=/var/log/journal:/var/log/journal:ro
 Volume=promtail_positions:/positions
 
 Exec=-config.file=/etc/promtail/config.yaml
 
-# Rootless podman maps container uid 0 -> real host uid (dylan) - needed to
-# inherit dylan's own journal-read ACL. See helm's promtail.container for
-# the full explanation; same reasoning applies here.
+# Rootless: container uid 0 maps to dylan; keep-groups keeps wheel, which
+# reads the system journal via /etc/tmpfiles.d/journal-wheel-read.conf.
 User=0:0
+GroupAdd=keep-groups
 
 NoNewPrivileges=true
 SecurityLabelDisable=true

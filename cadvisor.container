@@ -2,7 +2,8 @@
 Description=cAdvisor (per-container metrics)
 
 [Container]
-Image=gcr.io/cadvisor/cadvisor:v0.49.1
+Image=gcr.io/cadvisor/cadvisor:latest
+AutoUpdate=registry
 ContainerName=cadvisor
 Network=host
 

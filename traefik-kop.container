@@ -1,0 +1,23 @@
+[Unit]
+Description=traefik-kop - pushes container labels to edge's redis for Traefik route discovery
+After=network-online.target podman.socket
+Wants=network-online.target
+
+[Container]
+Image=ghcr.io/jittering/traefik-kop:latest
+AutoUpdate=registry
+ContainerName=traefik-kop
+EnvironmentFile=%h/.config/traefik-kop/.env
+Volume=%t/podman/podman.sock:/var/run/docker.sock:ro
+
+NoNewPrivileges=true
+DropCapability=ALL
+SecurityLabelDisable=true
+
+[Service]
+ExecStartPre=/usr/bin/sleep 3
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

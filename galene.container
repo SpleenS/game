@@ -10,6 +10,9 @@ PublishPort=61060:61060/tcp
 PublishPort=61061:61061/tcp
 PublishPort=61061:61061/udp
 Exec=-http :61060 -turn 65.110.23.69:61061 -data /app/data -groups /app/groups
+Volume=%h/galene-persist/data:/app/data
+Volume=%h/galene-persist/groups:/app/groups
+Volume=%h/galene-persist/static:/app/static
 
 [Service]
 Restart=on-failure

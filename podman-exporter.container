@@ -1,0 +1,21 @@
+[Unit]
+Description=Prometheus Podman exporter (container state, health, image age)
+
+[Container]
+Image=quay.io/navidys/prometheus-podman-exporter:latest
+AutoUpdate=registry
+ContainerName=podman-exporter
+Environment=CONTAINER_HOST=unix:///run/podman/podman.sock
+Volume=/run/user/1000/podman/podman.sock:/run/podman/podman.sock:ro
+Exec=--collector.image
+PublishPort=192.168.99.30:9882:9882
+User=0
+NoNewPrivileges=true
+SecurityLabelDisable=true
+
+[Service]
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

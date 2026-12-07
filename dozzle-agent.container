@@ -1,0 +1,32 @@
+[Unit]
+Description=Dozzle Agent (log-streaming backend for the edge Dozzle UI)
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+ContainerName=dozzle-agent
+Image=ghcr.io/amir20/dozzle:latest
+AutoUpdate=registry
+Exec=agent
+Environment=DOZZLE_HOST_ID=game
+# helm, micro and game share one /etc/machine-id (template clone), so Dozzle derived the same host id and showed only one online. 2026-11-26.
+Volume=/run/user/1000/podman/podman.sock:/var/run/docker.sock:ro
+Volume=%h/.config/dozzle-certs/dozzle_cert.pem:/dozzle_cert.pem:ro
+Volume=%h/.config/dozzle-certs/dozzle_key.pem:/dozzle_key.pem:ro
+SecurityLabelDisable=true
+NoNewPrivileges=true
+DropCapability=ALL
+
+# Port 7007 has no auth of its own - anyone who reaches it gets full log +
+# exec access to this host's containers. Bound to the NetBird IP only, and
+# a narrow ACL policy (game-dozzle-agent) restricts inbound 7007 to edge's
+# peer alone - not published on the VLAN-99/LAN address.
+PublishPort=192.168.99.30:7007:7007
+
+[Service]
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=180
+
+[Install]
+WantedBy=default.target

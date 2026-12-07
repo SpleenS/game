@@ -4,7 +4,8 @@ After=pterodactyl-network.service
 Requires=pterodactyl-network.service
 
 [Container]
-Image=docker.io/library/redis:alpine
+Image=docker.io/library/redis:8-alpine
+AutoUpdate=registry
 ContainerName=pterodactyl-redis
 Network=pterodactyl.network
 

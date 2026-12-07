@@ -5,6 +5,7 @@ Requires=pterodactyl-network.service
 
 [Container]
 Image=docker.io/library/mariadb:11
+AutoUpdate=registry
 ContainerName=pterodactyl-mariadb
 Network=pterodactyl.network
 Volume=pterodactyl-mariadb-data:/var/lib/mysql
