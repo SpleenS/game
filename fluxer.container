@@ -10,6 +10,7 @@ Image=ghcr.io/fluxerapp/fluxer:latest
 AutoUpdate=registry
 Network=pasta
 EnvironmentFile=%h/fluxer/fluxer.env
+Secret=fluxer-sso-client-secret,type=mount,uid=65532,gid=65532,mode=0400
 # Database, search, keys, backups: local disk. Uploads: NAS hot-swap-ssd/fluxer (share 34).
 Volume=fluxer-data:/var/lib/fluxer
 Volume=/var/mnt/fluxer:/var/lib/fluxer/objects
