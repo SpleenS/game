@@ -1,0 +1,32 @@
+[Unit]
+Description=Fluxer chat (gulag.rozak.io)
+After=network-online.target var-mnt-fluxer.mount
+Wants=network-online.target
+RequiresMountsFor=/var/mnt/fluxer
+
+[Container]
+ContainerName=fluxer
+Image=ghcr.io/fluxerapp/fluxer:latest
+AutoUpdate=registry
+Network=pasta
+EnvironmentFile=%h/fluxer/fluxer.env
+# Database, search, keys, backups: local disk. Uploads: NAS hot-swap-ssd/fluxer (share 34).
+Volume=fluxer-data:/var/lib/fluxer
+Volume=/var/mnt/fluxer:/var/lib/fluxer/objects
+SecurityLabelDisable=true
+NoNewPrivileges=true
+DropCapability=ALL
+# Web: Traefik on edge over VLAN-99 only. Not in the WAN-forwarded 61000-61100 range.
+PublishPort=192.168.99.30:19080:8080
+# Voice: inside game_servers range, forwarded from WAN by pfSense.
+PublishPort=61062:61062/tcp
+PublishPort=61063:61063/udp
+PodmanArgs=--stop-timeout=130
+
+[Service]
+Restart=always
+TimeoutStopSec=150
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target
