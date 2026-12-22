@@ -83,7 +83,11 @@ table inet filter {
         ct state established,related accept
         ct state invalid drop
 
-        # Podman bridge networking (rootful, used by Wings-managed game containers)
+        # Pelican's servers may start connections to the internet, never to our own networks (backplane,
+        # NAS, VLANs, NetBird) (Dylan, 2026-12-22). Hits: journalctl -k | grep pelican-private
+        iifname "podman*" oifname != "podman*" ip daddr { 10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16 } limit rate 6/minute log prefix "pelican-private: "
+        iifname "podman*" oifname != "podman*" ip daddr { 10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16 } counter reject with icmp admin-prohibited
+        iifname "podman*" oifname != "podman*" ip6 daddr { fc00::/7, fe80::/10 } counter reject with icmpv6 admin-prohibited
         iifname "podman*" accept
 
         # Into Pelican's servers. Published container ports pass through HERE, not through
