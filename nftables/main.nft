@@ -85,7 +85,14 @@ table inet filter {
 
         # Podman bridge networking (rootful, used by Wings-managed game containers)
         iifname "podman*" accept
-        oifname "podman*" accept
+
+        # Into Pelican's servers. Published container ports pass through HERE, not through
+        # "chain input", so this is the list that counts (Dylan, 2026-12-22; it was
+        # an open accept on every podman interface before). "ct status dnat" = only ports Pelican published.
+        # Game ports. TCP too: Minecraft, Terraria and Archipelago rooms use it.
+        iifname "ens18" oifname "podman1" ip daddr 172.18.0.0/16 ct status dnat meta l4proto { tcp, udp } th dport 61000-61100 counter accept
+        # Traefik on edge -> Archipelago page (archipelago.roflz.ca)
+        iifname "ens19" oifname "podman1" ip saddr 192.168.99.21 ct status dnat tcp dport 19090 counter accept
     }
 
     chain output {
