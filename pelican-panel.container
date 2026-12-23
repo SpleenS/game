@@ -4,8 +4,12 @@ After=pterodactyl-mariadb.service
 Requires=pterodactyl-mariadb.service
 
 [Container]
-Image=ghcr.io/pelican/panel:v1.0.0-rc.1
+Image=ghcr.io/pelican/panel:latest
+AutoUpdate=registry
 ContainerName=pelican-panel
+# Rebuild theme files before the panel starts (they live inside the container). Script is in our plugin; if it is missing the panel starts as normal.
+Entrypoint=/bin/ash
+Exec=-c "[ -f /var/www/html/plugins/user-creatable-servers/bin/panel-prestart.sh ] && /bin/ash /var/www/html/plugins/user-creatable-servers/bin/panel-prestart.sh; exec /bin/ash /entrypoint.sh supervisord -n -c /etc/supervisord.conf"
 Network=pterodactyl.network
 Volume=pelican-data:/pelican-data
 Volume=pelican-logs:/var/www/html/storage/logs
