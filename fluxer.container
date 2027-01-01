@@ -1,8 +1,8 @@
 [Unit]
 Description=Fluxer chat (crew.rozak.io)
-After=network-online.target var-mnt-fluxer.mount
+After=network-online.target var-mnt-fluxer.mount var-mnt-fluxer\x2dbackups.mount
 Wants=network-online.target
-RequiresMountsFor=/var/mnt/fluxer
+RequiresMountsFor=/var/mnt/fluxer /var/mnt/fluxer-backups
 
 [Container]
 ContainerName=fluxer
@@ -14,6 +14,8 @@ Secret=fluxer-sso-client-secret,type=mount,uid=65532,gid=65532,mode=0400
 # Database, search, keys, backups: local disk. Uploads: NAS hot-swap-ssd/fluxer (share 34).
 Volume=fluxer-data:/var/lib/fluxer
 Volume=/var/mnt/fluxer:/var/lib/fluxer/objects
+# Fluxer own daily backups: NAS hot-swap-ssd/fluxer-backups (share 38)
+Volume=/var/mnt/fluxer-backups:/var/lib/fluxer/backups
 SecurityLabelDisable=true
 NoNewPrivileges=true
 DropCapability=ALL
