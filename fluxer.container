@@ -1,5 +1,5 @@
 [Unit]
-Description=Fluxer chat (gulag.rozak.io)
+Description=Fluxer chat (crew.rozak.io)
 After=network-online.target var-mnt-fluxer.mount
 Wants=network-online.target
 RequiresMountsFor=/var/mnt/fluxer
